@@ -1,0 +1,6 @@
+{
+  "name": "منصة إنما - Enma Platform",
+  "description": "البوابة الرقمية الحكومية للمحاصيل الزراعية السودانية - أسعار رسمية، تداول موثق، وتتبع للمنتجين والمشترين",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

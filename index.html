@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>المنصة الرقمية لوزارة الإنتاج والموارد الاقتصادية - Digital platform of the Ministry of Production and Economic Resources</title>
+    <script>
+      // Fix for sandboxed iframe environments where window.fetch has only a getter
+      // and platform/polyfill scripts fail when trying to override or assign to it.
+      (function() {
+        try {
+          let currentFetch = window.fetch;
+          
+          // 1. Try defining getter and setter directly on window
+          try {
+            Object.defineProperty(window, 'fetch', {
+              get() { return currentFetch; },
+              set(val) { currentFetch = val; },
+              configurable: true,
+              enumerable: true
+            });
+            console.log('Successfully defined fetch getter/setter on window');
+          } catch (e1) {
+            // 2. Try defining getter and setter on Window.prototype
+            try {
+              Object.defineProperty(Window.prototype, 'fetch', {
+                get() { return currentFetch; },
+                set(val) { currentFetch = val; },
+                configurable: true,
+                enumerable: true
+              });
+              console.log('Successfully defined fetch getter/setter on Window.prototype');
+            } catch (e2) {
+              // 3. Fallback: Proxy globalThis to intercept any assignments to globalThis.fetch
+              try {
+                const globalThisProxy = new Proxy(window, {
+                  get(target, prop) {
+                    if (prop === 'fetch') return currentFetch;
+                    const val = target[prop];
+                    if (typeof val === 'function') {
+                      // Avoid binding constructors starting with uppercase letters (e.g. Map, Set, Promise)
+                      if (val.toString().includes('[native code]') && typeof prop === 'string' && !/^[A-Z]/.test(prop)) {
+                        return val.bind(target);
+                      }
+                    }
+                    return val;
+                  },
+                  set(target, prop, val) {
+                    if (prop === 'fetch') {
+                      currentFetch = val;
+                      return true;
+                    }
+                    target[prop] = val;
+                    return true;
+                  }
+                });
+                
+                Object.defineProperty(window, 'globalThis', {
+                  value: globalThisProxy,
+                  configurable: true,
+                  writable: true,
+                  enumerable: true
+                });
+                console.log('Successfully proxied globalThis to bypass fetch setter restriction');
+              } catch (e3) {
+                console.warn('All fetch bypass attempts failed', e3);
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Error in fetch bypass outer block:', err);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
